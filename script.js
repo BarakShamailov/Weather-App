@@ -7,19 +7,29 @@ const weatherContainer = document.getElementById("weather-info");
 const errorSpan = input.nextElementSibling; // the <span class="error">
 
 async function fetchWeather() {
-  try {
-    const response = await fetch(
-      `https://weather.visualcrossing.com/VisualCrossingWebServices/rest/services/timeline/${input.value}?key=${apiKey}`
-    );
-    const data = await response.json();
-    weatherData = processWeatherData(data);
-    displayWeatherTable(weatherData);
-    displayGif(weatherData.description);
-  } catch (err) {
-    console.error("Error fetching Weahter:", err);
+    weatherContainer.innerHTML = ''; // clear old content
+    const loadingText = document.createElement('div');
+    loadingText.classList.add('loading');
+    loadingText.textContent = 'Loading...';
+    weatherContainer.appendChild(loadingText);
+  
+    try {
+      const response = await fetch(
+        `https://weather.visualcrossing.com/VisualCrossingWebServices/rest/services/timeline/${input.value}?key=${apiKey}`
+      );
+      const data = await response.json();
+      weatherData = processWeatherData(data);
+  
+      weatherContainer.innerHTML = '';
+  
+      displayWeatherTable(weatherData);
+      displayGif(weatherData.description);
+    } catch (err) {
+      weatherContainer.innerHTML = 'Error fetching weather 😕';
+      console.error("Error fetching Weather:", err);
+    }
   }
-}
-
+  
 function processWeatherData(data) {
   return {
     city: data.resolvedAddress,
